@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jadual Kerja — 18 Disember 2026</title>
+<meta name="claude:search" content="Full-screen TV schedule board showing each worker's tasks for the day with start and end times. A live clock highlights the current task, shows progress and counts down to breaks. Dark animated display in Malay, made for casting to a factory TV.">
+
+<style>
+  :root{
+    --u:1vw;
+    --bg1:#070b18; --bg2:#0f1a33;
+    --glass:rgba(255,255,255,.055); --line:rgba(255,255,255,.10);
+    --txt:#eef2ff; --sub:#a5b0cc; --muted:#6f7a96;
+    --now:#34d399; --next:#fbbf24; --rest:#60a5fa; --warn:#fb7185;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI Variable Display","Segoe UI",system-ui,Arial,sans-serif;
+    color:var(--txt);background:radial-gradient(120% 120% at 0% 0%,var(--bg2),var(--bg1) 60%);
+    display:flex;flex-direction:column;overflow:hidden;position:relative;
+  }
+
+  /* ---------- background aurora ---------- */
+  .aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .aurora i{position:absolute;border-radius:50%;filter:blur(calc(var(--u)*7));opacity:.35}
+  .aurora i:nth-child(1){width:45vw;height:45vw;background:#4f46e5;left:-10vw;top:-15vw;animation:driftA 26s ease-in-out infinite}
+  .aurora i:nth-child(2){width:40vw;height:40vw;background:#0ea5e9;right:-12vw;top:10vh;animation:driftB 32s ease-in-out infinite}
+  .aurora i:nth-child(3){width:38vw;height:38vw;background:#10b981;left:30vw;bottom:-25vw;animation:driftC 28s ease-in-out infinite;opacity:.22}
+  @keyframes driftA{50%{transform:translate(12vw,10vh) scale(1.15)}}
+  @keyframes driftB{50%{transform:translate(-10vw,14vh) scale(.9)}}
+  @keyframes driftC{50%{transform:translate(-14vw,-8vh) scale(1.2)}}
+  .grain{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+    background-size:calc(var(--u)*3) calc(var(--u)*3);mask-image:radial-gradient(circle at 50% 30%,#000,transparent 75%)}
+
+  header,.ticker,main,footer{position:relative;z-index:1}
+
+  /* ---------- header ---------- */
+  header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:calc(var(--u)*2.2);
+    padding:calc(var(--u)*1) calc(var(--u)*1.6) calc(var(--u)*.7);animation:fadeDown .9s cubic-bezier(.2,.8,.2,1) both}
+  .eyebrow{font-size:calc(var(--u)*.85);letter-spacing:.35em;color:var(--sub);font-weight:600;text-transform:uppercase}
+  h1{font-size:calc(var(--u)*2.5);font-weight:800;letter-spacing:.02em;line-height:1.05;
+    background:linear-gradient(90deg,#fff,#c7d2fe 40%,#67e8f9 60%,#fff);background-size:250% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s linear infinite}
+  @keyframes sheen{to{background-position:-250% 0}}
+  .datechip{display:inline-flex;align-items:center;gap:calc(var(--u)*.5);margin-top:calc(var(--u)*.35);
+    font-size:calc(var(--u)*1.05);color:#dbe4ff;background:var(--glass);border:1px solid var(--line);
+    padding:calc(var(--u)*.2) calc(var(--u)*.8);border-radius:999px}
+
+  /* timeline */
+  .tl{align-self:center}
+  .tl-top{display:flex;justify-content:space-between;font-size:calc(var(--u)*.85);color:var(--sub);margin-bottom:calc(var(--u)*.4)}
+  .tl-top b{color:var(--txt);font-weight:700}
+  .tl-bar{position:relative;height:calc(var(--u)*.75);border-radius:999px;background:rgba(255,255,255,.08);overflow:visible}
+  .tl-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;
+    background:linear-gradient(90deg,#6366f1,#22d3ee,#34d399);box-shadow:0 0 calc(var(--u)*1) rgba(34,211,238,.5);transition:width 1s ease}
+  .tl-break{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(96,165,250,.55) 0 4px,rgba(96,165,250,.2) 4px 8px);border-radius:2px}
+  .tl-dot{position:absolute;top:50%;width:calc(var(--u)*1.2);height:calc(var(--u)*1.2);margin:calc(var(--u)*-.6) 0 0 calc(var(--u)*-.6);
+    border-radius:50%;background:#fff;box-shadow:0 0 0 calc(var(--u)*.3) rgba(52,211,153,.45);animation:ping 1.8s ease-out infinite;transition:left 1s ease}
+  @keyframes ping{0%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}100%{box-shadow:0 0 0 calc(var(--u)*1.1) rgba(52,211,153,0)}}
+  .tl-lbl{position:relative;height:calc(var(--u)*1.1);margin-top:calc(var(--u)*.3);font-size:calc(var(--u)*.75);color:var(--muted)}
+  .tl-lbl span{position:absolute;transform:translateX(-50%)}
+
+  .clockbox{text-align:right}
+  .clock{font-size:calc(var(--u)*4.1);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+    text-shadow:0 0 calc(var(--u)*2) rgba(103,232,249,.35)}
+  .clock .colon{animation:blink 1s steps(1) infinite}
+  .clock small{font-size:.38em;font-weight:700;color:var(--sub);margin-left:.2em}
+  @keyframes blink{50%{opacity:.15}}
+  .countdown{margin-top:calc(var(--u)*.35);font-size:calc(var(--u)*1);color:#bfe9ff}
+  .countdown b{color:#fff}
+  .fsbtn{margin-top:calc(var(--u)*.4);background:var(--glass);border:1px solid var(--line);color:var(--sub);
+    font-size:calc(var(--u)*.75);padding:calc(var(--u)*.25) calc(var(--u)*.7);border-radius:999px;cursor:pointer}
+  body.fs .fsbtn{display:none}
+
+  /* ---------- ticker ---------- */
+  .ticker{margin:0 calc(var(--u)*1.6);border-radius:calc(var(--u)*.7);overflow:hidden;
+    background:linear-gradient(90deg,rgba(251,191,36,.16),rgba(251,113,133,.14));border:1px solid rgba(251,191,36,.25);
+    animation:fadeDown .9s .15s cubic-bezier(.2,.8,.2,1) both}
+  .ticker-track{display:flex;width:max-content;animation:scroll 40s linear infinite}
+  .ticker span{white-space:nowrap;font-size:calc(var(--u)*1.15);font-weight:600;color:#ffeccc;padding:calc(var(--u)*.55) calc(var(--u)*2.2)}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+
+  /* ---------- board ---------- */
+  main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*.9);padding:calc(var(--u)*.9) calc(var(--u)*1.6) calc(var(--u)*.4)}
+  .col{min-height:0;display:flex;flex-direction:column;border-radius:calc(var(--u)*1.1);
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid var(--line);
+    backdrop-filter:blur(8px);overflow:hidden;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+  .col-head{display:flex;align-items:center;gap:calc(var(--u)*.7);padding:calc(var(--u)*.8) calc(var(--u)*.8) calc(var(--u)*.6);
+    border-bottom:1px solid var(--line);position:relative}
+  .col-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--c);opacity:.8;box-shadow:0 0 calc(var(--u)*1) var(--c)}
+  .avatar{flex:none;width:calc(var(--u)*3.1);height:calc(var(--u)*3.1);border-radius:50%;display:grid;place-items:center;
+    font-weight:800;font-size:calc(var(--u)*1.15);color:#0b1020;background:var(--c);
+    box-shadow:0 0 0 calc(var(--u)*.22) rgba(255,255,255,.12),0 0 calc(var(--u)*1.4) var(--c)}
+  .who h2{font-size:calc(var(--u)*1.7);font-weight:800;letter-spacing:.03em;line-height:1}
+  .who .role{font-size:calc(var(--u)*.85);color:var(--sub);margin-top:calc(var(--u)*.25)}
+  .pill{margin:calc(var(--u)*.6) calc(var(--u)*.8) 0;display:flex;align-items:center;gap:calc(var(--u)*.5);
+    font-size:calc(var(--u)*.9);font-weight:700;padding:calc(var(--u)*.35) calc(var(--u)*.7);border-radius:999px;
+    background:rgba(255,255,255,.06);color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill i{flex:none;width:calc(var(--u)*.6);height:calc(var(--u)*.6);border-radius:50%;background:currentColor}
+  .pill.now{background:rgba(52,211,153,.15);color:var(--now)}
+  .pill.now i,.pill.rest i{animation:ping2 1.4s ease-out infinite}
+  .pill.rest{background:rgba(96,165,250,.16);color:var(--rest)}
+  .pill.wait{background:rgba(251,191,36,.14);color:var(--next)}
+  @keyframes ping2{0%{box-shadow:0 0 0 0 currentColor}100%{box-shadow:0 0 0 calc(var(--u)*.6) transparent}}
+
+  .tasks{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:calc(var(--u)*.55);padding:calc(var(--u)*.6) calc(var(--u)*.7) calc(var(--u)*.8)}
+  .task{position:relative;border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.65) calc(var(--u)*.75);
+    background:rgba(255,255,255,.05);border:1px solid var(--line);animation:rise .8s cubic-bezier(.2,.8,.2,1) both;transition:opacity .6s,background .6s}
+  .task .time{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*.4);
+    font-size:calc(var(--u)*1.05);font-weight:800;color:#c7d2fe;font-variant-numeric:tabular-nums}
+  .tag{font-size:calc(var(--u)*.68);font-weight:800;letter-spacing:.08em;padding:calc(var(--u)*.12) calc(var(--u)*.5);border-radius:999px;
+    background:rgba(255,255,255,.08);color:var(--sub);white-space:nowrap}
+  .task .title{font-size:calc(var(--u)*1.2);font-weight:750;margin-top:calc(var(--u)*.3);line-height:1.2}
+  .task ul{list-style:none;margin-top:calc(var(--u)*.35);font-size:calc(var(--u)*.92);line-height:1.4;color:#d5dcf0}
+  .task li{position:relative;padding-left:calc(var(--u)*.9)}
+  .task li::before{content:"";position:absolute;left:0;top:.6em;width:calc(var(--u)*.35);height:calc(var(--u)*.35);border-radius:50%;background:var(--c)}
+  .task .with{margin-top:calc(var(--u)*.3);font-size:calc(var(--u)*.8);color:var(--sub)}
+  .rem{margin-top:calc(var(--u)*.45);font-size:calc(var(--u)*.85);font-weight:600;line-height:1.35;color:#ffd1d9;
+    background:rgba(251,113,133,.13);border-left:3px solid var(--warn);border-radius:calc(var(--u)*.4);padding:calc(var(--u)*.3) calc(var(--u)*.5)}
+
+  /* states */
+  .task.now{background:linear-gradient(160deg,rgba(52,211,153,.16),rgba(34,211,238,.07));border-color:transparent;
+    box-shadow:0 0 calc(var(--u)*2) rgba(52,211,153,.18)}
+  .task.now::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;pointer-events:none;
+    background:linear-gradient(120deg,#34d399,#22d3ee,#a78bfa,#34d399);background-size:300% 300%;animation:flow 4s linear infinite;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+  @keyframes flow{to{background-position:300% 0}}
+  .task.now .tag{background:var(--now);color:#052e1f}
+  .task.next .tag{background:rgba(251,191,36,.18);color:var(--next)}
+  .task.done{opacity:.38}
+  .task.done ul,.task.done .rem,.task.done .with,
+  .task.later ul,.task.later .rem,.task.later .with{display:none}
+  .task.later{opacity:.75}
+  .task.done .title{font-size:calc(var(--u)*1);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
+  .bar{height:calc(var(--u)*.45);border-radius:999px;background:rgba(255,255,255,.08);margin-top:calc(var(--u)*.5);overflow:hidden;display:none}
+  .bar i{display:block;height:100%;border-radius:999px;transition:width 1s ease;
+    background:linear-gradient(90deg,#34d399,#22d3ee,#34d399);background-size:200% 100%;animation:shimmer 2s linear infinite}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  .left{display:none;margin-top:calc(var(--u)*.25);font-size:calc(var(--u)*.8);color:var(--now);font-weight:700}
+  .task.now .bar,.task.now .left{display:block}
+
+  .break{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.5);border-radius:calc(var(--u)*.6);
+    padding:calc(var(--u)*.35);font-size:calc(var(--u)*.85);font-weight:700;letter-spacing:.06em;color:#bcd7ff;
+    background:repeating-linear-gradient(45deg,rgba(96,165,250,.13) 0 8px,rgba(96,165,250,.05) 8px 16px);border:1px dashed rgba(96,165,250,.35);
+    animation:rise .8s cubic-bezier(.2,.8,.2,1) both;transition:opacity .6s}
+  .break.done{opacity:.3}
+  .break.now{color:#fff;background:repeating-linear-gradient(45deg,rgba(96,165,250,.4) 0 8px,rgba(96,165,250,.2) 8px 16px);
+    background-size:200% 100%;animation:slide 3s linear infinite;border-style:solid}
+  @keyframes slide{to{background-position:-100% 0}}
+
+  @keyframes rise{from{opacity:0;transform:translateY(calc(var(--u)*1.6)) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(calc(var(--u)*-1.2))}to{opacity:1;transform:none}}
+
+  footer{display:flex;justify-content:center;gap:calc(var(--u)*2);padding:calc(var(--u)*.35) 0 calc(var(--u)*.6);font-size:calc(var(--u)*.78);color:var(--muted)}
+  footer span::before{content:"";display:inline-block;width:calc(var(--u)*.6);height:calc(var(--u)*.6);border-radius:50%;margin-right:calc(var(--u)*.4);vertical-align:middle;background:var(--d)}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+<div class="grain"></div>
+
+<header>
+  <div>
+    <div class="eyebrow">Jadual Kerja Harian</div>
+    <h1>TUGASAN PEKERJA</h1>
+    <div class="datechip">📅 <span id="dateLabel"></span></div>
+  </div>
+  <div class="tl">
+    <div class="tl-top"><span>Masa kerja <b id="tlHours"></b></span><span id="tlPct"></span></div>
+    <div class="tl-bar" id="tlBar"><div class="tl-fill" id="tlFill"></div><div class="tl-dot" id="tlDot"></div></div>
+    <div class="tl-lbl" id="tlLbl"></div>
+  </div>
+  <div class="clockbox">
+    <div class="clock" id="clock">--:--</div>
+    <div class="countdown" id="countdown"></div>
+    <button class="fsbtn" onclick="goFull()">⛶ Full Screen (F)</button>
+  </div>
+</header>
+
+<div class="ticker"><div class="ticker-track" id="ticker"></div></div>
+
+<main id="board"></main>
+
+<footer>
+  <span style="--d:#34d399">Sedang buat</span>
+  <span style="--d:#fbbf24">Seterusnya</span>
+  <span style="--d:#60a5fa">Rehat</span>
+  <span style="--d:#6f7a96">Selesai</span>
+</footer>
+
+<script>
+/* ===================== UBAH DATA DI SINI ===================== */
+const DAY = {
+  label: "Jumaat, 18 Disember 2026",
+  start: "09:00", end: "18:00",
+  breaks: [["13:00","13:30"],["16:00","16:30"]]
+};
+
+const NOTES = [
+  "🏷️ Sticker: JANGAN tampal lebih — ambil lebih HANYA kalau ada yang rosak",
+  "🐟 Ikan bilis KOPEK dan KOPEK MAS — JANGAN campur",
+  "📦 Sticker flavour kotak (Original / Hot & Spicy) ada atas meja Khair",
+  "⚖️ Muruku 6LO2 — timbang setiap kotak, pastikan cukup 10 kg",
+  "🔍 QC ikan satay & ikan bilis kopek mas SEBELUM goreng — rekod berat habuk, tangkap gambar kalau jumpa kayu / benda asing"
+];
+
+const QC_REM = "QC DULU sebelum goreng: buang habuk & REKOD berat habuk. Jumpa kayu / benda asing — TANGKAP GAMBAR.";
+
+const STICKER_REM = "Jangan tampal lebih. Ambil lebih HANYA kalau ada yang rosak.";
+const BOX_STICKER = "Tampal sticker flavour pada kotak — sticker atas meja Khair.";
+
+const URGENT = "🔥 URGENT — siapkan dulu";
+
+const packingLadies = partner => [
+  { start:"09:00", end:"10:00", title:"Tampal Sticker Packaging 1 kg", with:partner,
+    items:["Packaging 1 kg — 300 pcs", URGENT], remark:STICKER_REM },
+  { start:"10:00", end:"13:00", title:"Isi Ikan Bilis Kopek 1 kg", with:partner,
+    items:["1 kg × 300 pack", URGENT, "Isi ikut yang dah siap goreng"] },
+  { start:"13:30", end:"15:00", title:"Sambung Isi Ikan Bilis Kopek 1 kg", with:partner,
+    items:["Sampai cukup 300 pack"] },
+  { start:"15:00", end:"16:00", title:"Tampal Sticker Packaging Ikan Bilis", with:partner,
+    items:["Ikan Bilis Original — 900 pack","Ikan Bilis Hot & Spicy — 900 pack"], remark:STICKER_REM },
+  { start:"16:30", end:"18:00", title:"Isi Ikan Satay", with:partner,
+    items:["Original — 360 pack","Hot & Spicy — 360 pack","Guna pack yang dah siap sticker"] }
+];
+
+const boxingMen = partner => [
+  { start:"09:00", end:"10:30", title:"Asingkan Muruku 6LO2 — 26 CTN", with:partner,
+    items:["Tukar dari kotak 008 ke kotak 40 tin baru","Timbang setiap kotak — cukup 10 kg","Simpan kotak 008 untuk ikan bilis kopek"] },
+  { start:"10:30", end:"13:00", title:"Masuk Kotak Ikan Bilis Kopek 1 kg", with:partner,
+    items:["Kotak 008 — 10 pack / kotak", URGENT, "Guna kotak 008 dari muruku 6LO2","Bantu isi 1 kg bila free"] },
+  { start:"13:30", end:"15:00", title:"Sambung Masuk Kotak Kopek 1 kg", with:partner,
+    items:["Sampai cukup 300 pack (30 kotak)"] },
+  { start:"15:00", end:"16:00", title:"Susun Kotak Fish Chip", with:partner,
+    items:["Original (FC-CO12CLK30): 6 kotak × 24 = 144 pack","Tom Yum: 2 kotak × 24 = 48 pack","Hot & Spicy: 2 kotak × 24 = 48 pack","1 kotak campur: 6 Original + 6 Tom Yum + 6 Hot & Spicy"],
+    remark:"Ambil fish chip yang dah isi dalam plastik (belum masuk kotak). Total Original = 150 pack." },
+  { start:"16:30", end:"18:00", title:"Masuk Kotak Ikan Satay", with:partner,
+    items:["Kotak 001 — 24 pack / kotak","Original — 15 kotak","Hot & Spicy — 15 kotak"], remark:BOX_STICKER }
+];
+
+const WORKERS = [
+  { name:"KAK TRI", role:"Packing", color:"#f472b6", tasks:packingLadies("Din") },
+  { name:"DIN",     role:"Packing", color:"#c084fc", tasks:packingLadies("Kak Tri") },
+  { name:"WAN",     role:"Kotak & Susun", color:"#38bdf8", tasks:boxingMen("Supri") },
+  { name:"SUPRI",   role:"Kotak & Susun", color:"#fbbf24", tasks:boxingMen("Wan") },
+  { name:"BAIYA",   role:"Goreng", color:"#fb923c", tasks:[
+    { start:"09:00", end:"13:00", title:"Goreng Ikan Bilis Kopek", items:["375 kg", URGENT, "Untuk isi 1 kg × 300 pack"] },
+    { start:"13:30", end:"15:00", title:"Sambung Goreng Ikan Bilis Kopek", items:["Sampai cukup 375 kg"] },
+    { start:"15:00", end:"16:00", title:"QC & Goreng Ikan Satay",
+      items:["6 kg — dalam kotak dalam freezer","22.32 kg — yang baru sampai","Total 28.32 kg"],
+      remark:QC_REM },
+    { start:"16:30", end:"18:00", title:"QC & Goreng Ikan Bilis Kopek Mas", items:["68 kg"],
+      remark:QC_REM + " Kopek dan kopek mas JANGAN campur." }
+  ]}
+];
+/* ============================================================== */
+
+const toMin = s => { const [h,m] = s.split(":").map(Number); return h*60+m; };
+const fmt = s => { let [h,m] = s.split(":").map(Number); const ap = h>=12?"PM":"AM"; h = h%12||12; return `${h}:${String(m).padStart(2,"0")} ${ap}`; };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const initials = n => n.split(" ").map(w=>w[0]).join("").slice(0,2);
+const dur = m => { m = Math.max(0, Math.ceil(m)); const h = Math.floor(m/60), r = m%60; return h ? `${h} jam ${r} min` : `${r} min`; };
+
+const D0 = toMin(DAY.start), D1 = toMin(DAY.end);
+const pct = m => ((m - D0) / (D1 - D0)) * 100;
+
+/* ---------- build once (so animations play only on load) ---------- */
+document.getElementById("dateLabel").textContent = DAY.label;
+document.getElementById("tlHours").textContent = `${fmt(DAY.start)} – ${fmt(DAY.end)}`;
+const ticker = NOTES.map(n => `<span>${esc(n)}</span>`).join("");
+document.getElementById("ticker").innerHTML = ticker + ticker;
+
+const tlBar = document.getElementById("tlBar");
+DAY.breaks.forEach(([s,e]) => {
+  const b = document.createElement("div"); b.className = "tl-break";
+  b.style.left = pct(toMin(s)) + "%"; b.style.width = (pct(toMin(e)) - pct(toMin(s))) + "%";
+  tlBar.insertBefore(b, document.getElementById("tlDot"));
+});
+const lblTimes = [];
+for (let m = D0; m <= D1; m += 60) lblTimes.push(m);
+document.getElementById("tlLbl").innerHTML = lblTimes.map(m => {
+  let h = Math.floor(m/60); const ap = h>=12?"PM":"AM"; h = h%12||12;
+  return `<span style="left:${pct(m)}%">${h}${ap}</span>`;
+}).join("");
+
+// merge tasks + breaks into one ordered list per worker
+const model = WORKERS.map(w => {
+  const list = w.tasks.map(t => ({...t, kind:"task", s:toMin(t.start), e:t.end?toMin(t.end):null}));
+  DAY.breaks.forEach(([s,e]) => list.push({kind:"break", start:s, end:e, s:toMin(s), e:toMin(e)}));
+  list.sort((a,b) => a.s - b.s);
+  return {...w, list};
+});
+
+let delay = 0;
+document.getElementById("board").innerHTML = model.map((w, ci) => {
+  const items = w.list.map((t, ti) => {
+    const d = (0.25 + ci*0.08 + ti*0.07).toFixed(2);
+    if (t.kind === "break") {
+      return `<div class="break" style="animation-delay:${d}s" data-c="${ci}" data-t="${ti}">☕ REHAT · ${fmt(t.start)} – ${fmt(t.end)}</div>`;
+    }
+    const time = t.e === null ? `${fmt(t.start)} – Siap` : `${fmt(t.start)} – ${fmt(t.end)}`;
+    return `<div class="task" style="animation-delay:${d}s" data-c="${ci}" data-t="${ti}">
+      <div class="time"><span>${time}</span><span class="tag">SETERUSNYA</span></div>
+      <div class="title">${esc(t.title)}</div>
+      ${t.items ? `<ul>${t.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${t.with ? `<div class="with">👥 Bersama ${esc(t.with)}</div>` : ""}
+      ${t.remark ? `<div class="rem">⚠ ${esc(t.remark)}</div>` : ""}
+      <div class="bar"><i></i></div><div class="left"></div>
+    </div>`;
+  }).join("");
+  return `<section class="col" style="--c:${w.color};animation-delay:${(0.1+ci*0.08).toFixed(2)}s">
+    <div class="col-head"><div class="avatar">${esc(initials(w.name))}</div>
+      <div class="who"><h2>${esc(w.name)}</h2><div class="role">${esc(w.role)}</div></div></div>
+    <div class="pill" id="pill${ci}"><i></i><span>—</span></div>
+    <div class="tasks">${items}</div>
+  </section>`;
+}).join("");
+
+/* ---------- live update ---------- */
+function update(){
+  const d = new Date();
+  const now = d.getHours()*60 + d.getMinutes() + d.getSeconds()/60;
+
+  let h = d.getHours(); const ap = h>=12?"PM":"AM"; h = h%12||12;
+  document.getElementById("clock").innerHTML =
+    `${h}<span class="colon">:</span>${String(d.getMinutes()).padStart(2,"0")}<small>${ap}</small>`;
+
+  // timeline
+  const p = Math.max(0, Math.min(100, pct(now)));
+  document.getElementById("tlFill").style.width = p + "%";
+  document.getElementById("tlDot").style.left = p + "%";
+  document.getElementById("tlPct").textContent = now < D0 ? "Belum mula" : now >= D1 ? "Selesai" : `${Math.round(p)}% hari berlalu`;
+
+  // countdown to next event
+  let cd;
+  const inBreak = DAY.breaks.find(([s,e]) => now >= toMin(s) && now < toMin(e));
+  const nextBreak = DAY.breaks.find(([s]) => toMin(s) > now);
+  if (now < D0) cd = `Kerja mula dalam <b>${dur(D0-now)}</b>`;
+  else if (now >= D1) cd = `Kerja hari ini <b>tamat</b> 🎉`;
+  else if (inBreak) cd = `☕ Rehat · sambung kerja dalam <b>${dur(toMin(inBreak[1])-now)}</b>`;
+  else if (nextBreak) cd = `Rehat seterusnya dalam <b>${dur(toMin(nextBreak[0])-now)}</b>`;
+  else cd = `Habis kerja dalam <b>${dur(D1-now)}</b>`;
+  document.getElementById("countdown").innerHTML = cd;
+
+  // cards
+  model.forEach((w, ci) => {
+    let pill = {cls:"wait", txt:"Belum mula"};
+    let current = null, shownNext = false;
+    w.list.forEach((t, ti) => {
+      const el = document.querySelector(`[data-c="${ci}"][data-t="${ti}"]`);
+      const base = t.kind === "break" ? "break" : "task";
+      let state;
+      if (t.e !== null && now >= t.e) state = "done";
+      else if (now >= t.s) state = "now";
+      else state = "next";
+      // hanya tugasan SETERUSNYA yang pertama tunjuk butiran penuh; yang lain ringkas
+      let extra = "";
+      if (base === "task" && state === "next") { if (shownNext) extra = " later"; shownNext = true; }
+      el.className = `${base} ${state}${extra}`;
+      if (state === "now") current = t;
+      if (base === "task") {
+        el.querySelector(".tag").textContent = state==="now" ? "SEKARANG" : state==="done" ? "SELESAI" : "SETERUSNYA";
+        if (state === "now" && t.e !== null) {
+          el.querySelector(".bar i").style.width = Math.min(100, (now-t.s)/(t.e-t.s)*100) + "%";
+          el.querySelector(".left").textContent = `⏳ Baki masa: ${dur(t.e-now)}`;
+        }
+      }
+    });
+    if (current) pill = current.kind === "break" ? {cls:"rest", txt:"Sedang rehat"} : {cls:"now", txt:current.title};
+    else if (now >= D1) pill = {cls:"", txt:"Selesai hari ini"};
+    const pe = document.getElementById("pill"+ci);
+    pe.className = "pill " + pill.cls;
+    pe.querySelector("span").textContent = pill.txt;
+  });
+
+  fit();
+}
+
+/* ---------- auto-fit: kecilkan saiz sampai semua muat dalam skrin ---------- */
+function fit(){
+  const root = document.documentElement;
+  let u = window.innerWidth / 100;
+  root.style.setProperty("--u", u + "px");
+  const over = () => document.body.scrollHeight > window.innerHeight + 1 ||
+    [...document.querySelectorAll(".tasks")].some(el => el.scrollHeight > el.clientHeight + 1);
+  let g = 0;
+  while (over() && u > 4 && g++ < 90) { u *= 0.97; root.style.setProperty("--u", u + "px"); }
+}
+
+function goFull(){ try { const el = document.documentElement; const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (p && p.catch) p.catch(()=>{}); } catch(e){} }
+document.addEventListener("keydown", e => { if (e.key === "f" || e.key === "F") goFull(); });
+document.addEventListener("fullscreenchange", () => document.body.classList.toggle("fs", !!document.fullscreenElement));
+window.addEventListener("resize", fit);
+
+update();
+setInterval(update, 15000);
+</script>
+</body>
+</html>
