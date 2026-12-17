@@ -130,11 +130,8 @@
   @keyframes flow{to{background-position:300% 0}}
   .task.now .tag{background:var(--now);color:#052e1f}
   .task.next .tag{background:rgba(251,191,36,.18);color:var(--next)}
-  .task.done{opacity:.38}
-  .task.done ul,.task.done .rem,.task.done .with,
-  .task.later ul,.task.later .rem,.task.later .with{display:none}
-  .task.later{opacity:.75}
-  .task.done .title{font-size:calc(var(--u)*1);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
+  .task.done{opacity:.45}
+  .task.done .title{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
   .bar{height:calc(var(--u)*.45);border-radius:999px;background:rgba(255,255,255,.08);margin-top:calc(var(--u)*.5);overflow:hidden;display:none}
   .bar i{display:block;height:100%;border-radius:999px;transition:width 1s ease;
     background:linear-gradient(90deg,#34d399,#22d3ee,#34d399);background-size:200% 100%;animation:shimmer 2s linear infinite}
@@ -204,6 +201,8 @@ const NOTES = [
   "🐟 Ikan bilis KOPEK dan KOPEK MAS — JANGAN campur",
   "📦 Sticker flavour kotak (Original / Hot & Spicy) ada atas meja Khair",
   "⚖️ Muruku 6LO2 — timbang setiap kotak, pastikan cukup 10 kg",
+  "⚖️ Timbangan mesti tepat: 1 kg · 40 g · 30 g · 10 kg",
+  "📦 Kotak mesti cukup: 24 pack (ikan satay) · 60 pack (kopek mas) · 10 pack (kopek 1 kg)",
   "🔍 QC ikan satay & ikan bilis kopek mas SEBELUM goreng — rekod berat habuk, tangkap gambar kalau jumpa kayu / benda asing"
 ];
 
@@ -215,30 +214,35 @@ const BOX_STICKER = "Tampal sticker flavour pada kotak — sticker atas meja Kha
 const URGENT = "🔥 URGENT — siapkan dulu";
 
 const packingLadies = partner => [
-  { start:"09:00", end:"10:00", title:"Tampal Sticker Packaging 1 kg", with:partner,
+  { start:"09:00", end:"10:00", title:"Tampal Sticker Packaging Ikan Bilis 1 kg", with:partner,
     items:["Packaging 1 kg — 300 pcs", URGENT], remark:STICKER_REM },
   { start:"10:00", end:"13:00", title:"Isi Ikan Bilis Kopek 1 kg", with:partner,
-    items:["1 kg × 300 pack", URGENT, "Isi ikut yang dah siap goreng"] },
-  { start:"13:30", end:"15:00", title:"Sambung Isi Ikan Bilis Kopek 1 kg", with:partner,
-    items:["Sampai cukup 300 pack"] },
-  { start:"15:00", end:"16:00", title:"Tampal Sticker Packaging Ikan Bilis", with:partner,
-    items:["Ikan Bilis Original — 900 pack","Ikan Bilis Hot & Spicy — 900 pack"], remark:STICKER_REM },
-  { start:"16:30", end:"18:00", title:"Isi Ikan Satay", with:partner,
-    items:["Original — 360 pack","Hot & Spicy — 360 pack","Guna pack yang dah siap sticker"] }
+    items:["1 kg × 300 pack", URGENT, "Timbang setiap pack — tepat 1 kg","Isi ikut yang dah siap goreng"] },
+  { start:"13:30", end:"14:30", title:"Sambung Isi Ikan Bilis Kopek 1 kg", with:partner,
+    items:["Sampai cukup 300 pack × 1 kg"] },
+  { start:"14:30", end:"16:00", title:"Tampal Sticker Packaging Ikan Bilis Kopek Mas", with:partner,
+    items:["Original — 900 pack","Hot & Spicy — 900 pack","Total 1,800 pack"], remark:STICKER_REM },
+  { start:"16:30", end:"17:15", title:"Isi Ikan Satay", with:partner,
+    items:["Original — 360 pack","Hot & Spicy — 360 pack","Guna pack yang dah siap sticker"] },
+  { start:"17:15", end:"18:00", title:"Isi Ikan Bilis Kopek Mas", with:partner,
+    items:["Original — 900 pack","Hot & Spicy — 900 pack","Guna pack yang dah siap sticker"] }
 ];
 
 const boxingMen = partner => [
   { start:"09:00", end:"10:30", title:"Asingkan Muruku 6LO2 — 26 CTN", with:partner,
-    items:["Tukar dari kotak 008 ke kotak 40 tin baru","Timbang setiap kotak — cukup 10 kg","Simpan kotak 008 untuk ikan bilis kopek"] },
+    items:["Tukar dari kotak 008 ke kotak 40 tin baru","Timbang setiap kotak — tepat 10 kg","Simpan kotak 008 untuk ikan bilis kopek 1 kg"] },
   { start:"10:30", end:"13:00", title:"Masuk Kotak Ikan Bilis Kopek 1 kg", with:partner,
     items:["Kotak 008 — 10 pack / kotak", URGENT, "Guna kotak 008 dari muruku 6LO2","Bantu isi 1 kg bila free"] },
-  { start:"13:30", end:"15:00", title:"Sambung Masuk Kotak Kopek 1 kg", with:partner,
-    items:["Sampai cukup 300 pack (30 kotak)"] },
-  { start:"15:00", end:"16:00", title:"Susun Kotak Fish Chip", with:partner,
-    items:["Original (FC-CO12CLK30): 6 kotak × 24 = 144 pack","Tom Yum: 2 kotak × 24 = 48 pack","Hot & Spicy: 2 kotak × 24 = 48 pack","1 kotak campur: 6 Original + 6 Tom Yum + 6 Hot & Spicy"],
-    remark:"Ambil fish chip yang dah isi dalam plastik (belum masuk kotak). Total Original = 150 pack." },
-  { start:"16:30", end:"18:00", title:"Masuk Kotak Ikan Satay", with:partner,
-    items:["Kotak 001 — 24 pack / kotak","Original — 15 kotak","Hot & Spicy — 15 kotak"], remark:BOX_STICKER }
+  { start:"13:30", end:"14:30", title:"Sambung Masuk Kotak Kopek 1 kg", with:partner,
+    items:["Sampai cukup 300 pack = 30 kotak"] },
+  { start:"14:30", end:"15:30", title:"Susun Kotak Fish Chip", with:partner,
+    items:["Ambil Fish Chip Original FC-CO12CLK30 yang dah isi (dalam plastik, belum masuk kotak)","Original: 6 kotak × 24 = 144 pack","Tom Yum: 2 kotak × 24 = 48 pack","Hot & Spicy: 2 kotak × 24 = 48 pack","1 kotak campur: 6 Original + 6 Tom Yum + 6 Hot & Spicy","Total Original = 150 pack"] },
+  { start:"15:30", end:"16:00", title:"Bantu Tampal Sticker Ikan Bilis Kopek Mas", with:partner,
+    items:["Bantu Kak Tri & Din","Original 900 + Hot & Spicy 900"], remark:STICKER_REM },
+  { start:"16:30", end:"17:15", title:"Masuk Kotak Ikan Satay", with:partner,
+    items:["Kotak 001 — 24 pack / kotak","Original — 15 kotak (360 pack)","Hot & Spicy — 15 kotak (360 pack)"], remark:BOX_STICKER },
+  { start:"17:15", end:"18:00", title:"Masuk Kotak Ikan Bilis Kopek Mas", with:partner,
+    items:["Kotak 001 — 60 pack / kotak","Original — 15 kotak (900 pack)","Hot & Spicy — 15 kotak (900 pack)"], remark:BOX_STICKER }
 ];
 
 const WORKERS = [
@@ -248,12 +252,14 @@ const WORKERS = [
   { name:"SUPRI",   role:"Kotak & Susun", color:"#fbbf24", tasks:boxingMen("Wan") },
   { name:"BAIYA",   role:"Goreng", color:"#fb923c", tasks:[
     { start:"09:00", end:"13:00", title:"Goreng Ikan Bilis Kopek", items:["375 kg", URGENT, "Untuk isi 1 kg × 300 pack"] },
-    { start:"13:30", end:"15:00", title:"Sambung Goreng Ikan Bilis Kopek", items:["Sampai cukup 375 kg"] },
-    { start:"15:00", end:"16:00", title:"QC & Goreng Ikan Satay",
+    { start:"13:30", end:"14:30", title:"Sambung Goreng Ikan Bilis Kopek", items:["Sampai cukup 375 kg"] },
+    { start:"14:30", end:"15:15", title:"QC & Goreng Ikan Satay",
       items:["6 kg — dalam kotak dalam freezer","22.32 kg — yang baru sampai","Total 28.32 kg"],
       remark:QC_REM },
-    { start:"16:30", end:"18:00", title:"QC & Goreng Ikan Bilis Kopek Mas", items:["68 kg"],
-      remark:QC_REM + " Kopek dan kopek mas JANGAN campur." }
+    { start:"15:15", end:"16:00", title:"QC & Goreng Ikan Bilis Kopek Mas", items:["68 kg"],
+      remark:QC_REM + " Kopek dan kopek mas JANGAN campur." },
+    { start:"16:30", end:"18:00", title:"Sambung Goreng Yang Belum Siap",
+      items:["Ikan bilis kopek / ikan satay / kopek mas","Siap semua — bantu isi & masuk kotak"] }
   ]}
 ];
 /* ============================================================== */
